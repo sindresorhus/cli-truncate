@@ -159,14 +159,14 @@ export default function cliTruncate(text, columns, options = {}) {
 	}
 
 	if (position === 'start') {
+		if (space) {
+			truncationCharacter += ' ';
+		}
+
 		if (preferTruncationOnSpace) {
 			const nearestSpace = getIndexOfNearestSpace(visibleColumns, length - columns + stringWidth(truncationCharacter), true);
 			const right = sliceAnsi(text, getIndexAfterSpaces(visibleColumns, nearestSpace), length);
 			return prependWithInheritedStyleFromStart(truncationCharacter, right);
-		}
-
-		if (space) {
-			truncationCharacter += ' ';
 		}
 
 		const right = sliceAnsi(text, length - columns + stringWidth(truncationCharacter), length);
@@ -204,14 +204,14 @@ export default function cliTruncate(text, columns, options = {}) {
 	}
 
 	// `position === 'end'`, the only remaining valid value.
+	if (space) {
+		truncationCharacter = ` ${truncationCharacter}`;
+	}
+
 	if (preferTruncationOnSpace) {
 		const nearestSpace = getIndexOfNearestSpace(visibleColumns, columns - stringWidth(truncationCharacter));
 		const left = sliceAnsi(text, 0, nearestSpace);
 		return appendWithInheritedStyleFromEnd(left, truncationCharacter);
-	}
-
-	if (space) {
-		truncationCharacter = ` ${truncationCharacter}`;
 	}
 
 	const left = sliceAnsi(text, 0, columns - stringWidth(truncationCharacter));

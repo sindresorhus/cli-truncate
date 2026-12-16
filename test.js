@@ -242,6 +242,13 @@ test('colon-separated color codes preserve style and word boundaries', () => {
 	assert.equal(cliTruncate(`${color}unicorns are awesome${reset}`, 15, {preferTruncationOnSpace: true}), `${color}unicorns are…${reset}`);
 });
 
+test('space option works with preferTruncationOnSpace', () => {
+	const options = {space: true, preferTruncationOnSpace: true};
+	assert.equal(cliTruncate('unicorns rainbow dragons', 18, {position: 'end', ...options}), 'unicorns rainbow …');
+	assert.equal(cliTruncate('unicorns rainbow dragons', 18, {position: 'start', ...options}), '… rainbow dragons');
+	assert.equal(cliTruncate('unicorns rainbow dragons', 18, {position: 'middle', ...options}), 'unicorns … ragons');
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';
