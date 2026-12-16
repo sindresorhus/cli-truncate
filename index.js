@@ -19,15 +19,14 @@ function getVisibleColumns(text) {
 }
 
 function getIndexOfNearestSpace(visibleColumns, wantedIndex, shouldSearchRight) {
-	if (visibleColumns[wantedIndex] === ' ') {
-		return wantedIndex;
-	}
-
 	const direction = shouldSearchRight ? 1 : -1;
 
 	for (let index = 0; index <= 3; index++) {
 		const finalIndex = wantedIndex + (index * direction);
-		if (visibleColumns[finalIndex] === ' ') {
+		const keptColumns = shouldSearchRight ? visibleColumns.slice(finalIndex) : visibleColumns.slice(0, finalIndex);
+
+		// Ignore a space that would leave only blank text.
+		if (visibleColumns[finalIndex] === ' ' && keptColumns.join('').trim() !== '') {
 			return finalIndex;
 		}
 	}

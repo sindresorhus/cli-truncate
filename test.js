@@ -215,6 +215,12 @@ test('truncation character is cut to fit the columns', () => {
 	}
 });
 
+test('preferTruncationOnSpace does not truncate on a space that would leave only blank text', () => {
+	assert.equal(cliTruncate('  unicorns are', 5, {position: 'end', preferTruncationOnSpace: true}), '  un…');
+	assert.equal(cliTruncate('are unicorns  ', 5, {position: 'start', preferTruncationOnSpace: true}), '…ns  ');
+	assert.equal(cliTruncate(' unicorns are ', 6, {position: 'middle', preferTruncationOnSpace: true}), ' un…e ');
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';
