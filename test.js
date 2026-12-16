@@ -233,6 +233,15 @@ test('rounds down fractional columns', () => {
 	assert.equal(cliTruncate('unicorns', 0.5), '');
 });
 
+test('colon-separated color codes preserve style and word boundaries', () => {
+	const color = '\u{1B}[38:2::1:2:3m';
+	const reset = '\u{1B}[39m';
+	assert.equal(cliTruncate(`${color}unicorns${reset}`, 4, {position: 'start'}), `${color}…rns${reset}`);
+	assert.equal(cliTruncate(`${color}unicorns${reset}`, 4, {position: 'end'}), `${color}uni…${reset}`);
+	assert.equal(cliTruncate(`${color}you are in the right place${reset}`, 9, {position: 'start', preferTruncationOnSpace: true}), `${color}…place${reset}`);
+	assert.equal(cliTruncate(`${color}unicorns are awesome${reset}`, 15, {preferTruncationOnSpace: true}), `${color}unicorns are…${reset}`);
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';

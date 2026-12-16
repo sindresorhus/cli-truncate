@@ -38,7 +38,8 @@
 	],
 	"dependencies": {
 		"slice-ansi": "^10.0.0",
-		"string-width": "^8.3.0"
+		"string-width": "^8.3.0",
+		"strip-ansi": "^7.2.0"
 	},
 	"devDependencies": {
 		"xo": "^5.0.1"

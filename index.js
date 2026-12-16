@@ -1,6 +1,6 @@
-import {stripVTControlCharacters} from 'node:util';
 import sliceAnsi from 'slice-ansi';
 import stringWidth from 'string-width';
+import stripAnsi from 'strip-ansi';
 
 const validPositions = new Set(['start', 'middle', 'end']);
 
@@ -8,7 +8,7 @@ const validPositions = new Set(['start', 'middle', 'end']);
 function getVisibleColumns(text) {
 	const visibleColumns = [];
 
-	for (const {segment} of new Intl.Segmenter().segment(stripVTControlCharacters(text))) {
+	for (const {segment} of new Intl.Segmenter().segment(stripAnsi(text))) {
 		const width = stringWidth(segment);
 		for (let column = 0; column < width; column++) {
 			visibleColumns.push(column === 0 ? segment : '');
@@ -104,7 +104,7 @@ export default function cliTruncate(text, columns, options = {}) {
 		LETTER_M: 109,
 	};
 
-	const isSgrParameter = code => (code >= 48 && code <= 57) || code === 59; // 0-9 or ;
+	const isSgrParameter = code => (code >= 48 && code <= 57) || code === 58 || code === 59; // 0-9, :, or ;
 
 	function leadingSgrSpanEndIndex(string) {
 		let index = 0;
