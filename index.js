@@ -19,6 +19,11 @@ function getVisibleColumns(text) {
 }
 
 function getIndexOfNearestSpace(visibleColumns, wantedIndex, shouldSearchRight) {
+	// The kept text already starts at a word.
+	if (shouldSearchRight && visibleColumns[wantedIndex - 1] === ' ') {
+		return wantedIndex;
+	}
+
 	const direction = shouldSearchRight ? 1 : -1;
 
 	for (let index = 0; index <= 3; index++) {

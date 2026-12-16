@@ -164,9 +164,9 @@ test('preferTruncationOnSpace keeps trailing spaces the same for plain and style
 	const reset = '\u{1B}[39m';
 	const text = 'unicorns are awesome  ';
 
-	assert.equal(cliTruncate(text, 14, {position: 'start', preferTruncationOnSpace: true}), '…awesome  ');
+	assert.equal(cliTruncate(text, 14, {position: 'start', preferTruncationOnSpace: true}), '…are awesome  ');
 	assert.equal(cliTruncate(text, 14, {position: 'middle', preferTruncationOnSpace: true}), 'unicorn…some  ');
-	assert.equal(cliTruncate(`${red}${text}${reset}`, 14, {position: 'start', preferTruncationOnSpace: true}), `${red}…awesome  ${reset}`);
+	assert.equal(cliTruncate(`${red}${text}${reset}`, 14, {position: 'start', preferTruncationOnSpace: true}), `${red}…are awesome  ${reset}`);
 	assert.equal(cliTruncate(`${red}${text}${reset}`, 14, {position: 'middle', preferTruncationOnSpace: true}), `${red}unicorn${reset}…${red}some  ${reset}`);
 });
 
@@ -261,6 +261,12 @@ test('space option does not replace the text when the padding does not fit', () 
 		assert.equal(cliTruncate('안녕하세요', 4, {position: 'middle', ...options}), '안…');
 		assert.equal(cliTruncate(' 🦄 unicorn', 4, options), ' 🦄…');
 	}
+});
+
+test('preferTruncationOnSpace keeps a short word that fits', () => {
+	assert.equal(cliTruncate('unicorns are awesome', 12, {position: 'start', preferTruncationOnSpace: true}), '…are awesome');
+	assert.equal(cliTruncate('unicorns rainbow and dragons', 24, {position: 'middle', preferTruncationOnSpace: true}), 'unicorns rai…and dragons');
+	assert.equal(cliTruncate('unicorns are awesome', 13, {position: 'end', preferTruncationOnSpace: true}), 'unicorns are…');
 });
 
 test('custom truncation character inherits style (end/start)', () => {
