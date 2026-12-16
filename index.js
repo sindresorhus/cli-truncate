@@ -86,8 +86,8 @@ export default function cliTruncate(text, columns, options = {}) {
 		return text;
 	}
 
-	if (columns === 1 && truncationCharacter !== '') {
-		return truncationCharacter;
+	if (stringWidth(truncationCharacter) >= columns) {
+		return sliceAnsi(truncationCharacter, 0, columns);
 	}
 
 	// The space separates the text from the truncation character, so it is not needed without one.

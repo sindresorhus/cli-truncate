@@ -202,6 +202,19 @@ test('space option has no effect with an empty truncation character', () => {
 	}
 });
 
+test('truncation character is cut to fit the columns', () => {
+	for (const position of ['start', 'middle', 'end']) {
+		for (const space of [false, true]) {
+			const options = {position, space, truncationCharacter: '...'};
+			assert.equal(cliTruncate('unicorns', 1, options), '.');
+			assert.equal(cliTruncate('unicorns', 2, options), '..');
+			assert.equal(cliTruncate('unicorns', 3, options), '...');
+		}
+
+		assert.equal(cliTruncate('unicorns', 1, {position, truncationCharacter: '안'}), '', 'wide char');
+	}
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';
