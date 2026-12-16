@@ -75,6 +75,8 @@ export default function cliTruncate(text, columns, options = {}) {
 
 	validateInput(text, columns, position, truncationCharacter);
 
+	columns = Math.floor(columns);
+
 	if (columns < 1) {
 		return '';
 	}

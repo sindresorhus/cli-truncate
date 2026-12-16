@@ -221,6 +221,18 @@ test('preferTruncationOnSpace does not truncate on a space that would leave only
 	assert.equal(cliTruncate(' unicorns are ', 6, {position: 'middle', preferTruncationOnSpace: true}), ' un…e ');
 });
 
+test('rounds down fractional columns', () => {
+	for (const position of ['start', 'middle', 'end']) {
+		for (const preferTruncationOnSpace of [false, true]) {
+			const options = {position, preferTruncationOnSpace};
+			assert.equal(cliTruncate('uni corns ok', 4.5, options), cliTruncate('uni corns ok', 4, options));
+		}
+	}
+
+	assert.equal(cliTruncate('uni corns ok', 4.5, {position: 'start', preferTruncationOnSpace: true}), '…ok');
+	assert.equal(cliTruncate('unicorns', 0.5), '');
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';
