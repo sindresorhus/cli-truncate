@@ -69,7 +69,6 @@ function validateInput(text, columns, position, truncationCharacter) {
 export default function cliTruncate(text, columns, options = {}) {
 	const {
 		position = 'end',
-		space = false,
 		preferTruncationOnSpace = false,
 	} = options;
 
@@ -90,6 +89,9 @@ export default function cliTruncate(text, columns, options = {}) {
 	if (columns === 1 && truncationCharacter !== '') {
 		return truncationCharacter;
 	}
+
+	// The space separates the text from the truncation character, so it is not needed without one.
+	const space = options.space && truncationCharacter !== '';
 
 	// Look for spaces by column, as ANSI escape codes and wide characters would otherwise shift the indexes.
 	const visibleColumns = preferTruncationOnSpace ? getVisibleColumns(text) : undefined;

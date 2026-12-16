@@ -9,6 +9,8 @@ export type Options = {
 	/**
 	Add a space between the text and the ellipsis.
 
+	It has no effect if `truncationCharacter` is an empty string.
+
 	@default false
 
 	@example

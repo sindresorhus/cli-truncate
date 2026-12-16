@@ -194,6 +194,14 @@ test('empty truncation character keeps text at one column', () => {
 	assert.equal(cliTruncate('안녕', 1, {truncationCharacter: ''}), '', 'wide char');
 });
 
+test('space option has no effect with an empty truncation character', () => {
+	for (const [position, oneColumn, fiveColumns] of [['start', 's', 'corns'], ['middle', 's', 'unrns'], ['end', 'u', 'unico']]) {
+		const options = {position, space: true, truncationCharacter: ''};
+		assert.equal(cliTruncate('unicorns', 1, options), oneColumn);
+		assert.equal(cliTruncate('unicorns', 5, options), fiveColumns);
+	}
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';

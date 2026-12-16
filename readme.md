@@ -83,6 +83,8 @@ Default: `false`
 
 Add a space between the text and the ellipsis.
 
+It has no effect if `truncationCharacter` is an empty string.
+
 ```js
 import cliTruncate from 'cli-truncate';
 
