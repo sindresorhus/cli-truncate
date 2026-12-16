@@ -87,7 +87,7 @@ export default function cliTruncate(text, columns, options = {}) {
 		return text;
 	}
 
-	if (columns === 1) {
+	if (columns === 1 && truncationCharacter !== '') {
 		return truncationCharacter;
 	}
 

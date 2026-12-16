@@ -186,6 +186,14 @@ test('truncationCharacter option', () => {
 	}
 });
 
+test('empty truncation character keeps text at one column', () => {
+	assert.equal(cliTruncate('abc', 1, {truncationCharacter: ''}), 'a');
+	assert.equal(cliTruncate('abc', 1, {position: 'start', truncationCharacter: ''}), 'c');
+	assert.equal(cliTruncate('abc', 1, {position: 'middle', truncationCharacter: ''}), 'c');
+	assert.equal(cliTruncate('\u{1B}[31mabc\u{1B}[39m', 1, {truncationCharacter: ''}), '\u{1B}[31ma\u{1B}[39m');
+	assert.equal(cliTruncate('안녕', 1, {truncationCharacter: ''}), '', 'wide char');
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';
