@@ -249,6 +249,20 @@ test('space option works with preferTruncationOnSpace', () => {
 	assert.equal(cliTruncate('unicorns rainbow dragons', 18, {position: 'middle', ...options}), 'unicorns … ragons');
 });
 
+test('space option does not replace the text when the padding does not fit', () => {
+	for (const preferTruncationOnSpace of [false, true]) {
+		const options = {space: true, preferTruncationOnSpace};
+		assert.equal(cliTruncate('unicorns', 2, {position: 'start', ...options}), '…s');
+		assert.equal(cliTruncate('unicorns', 2, {position: 'middle', ...options}), 'u…');
+		assert.equal(cliTruncate('unicorns', 2, {position: 'end', ...options}), 'u…');
+		assert.equal(cliTruncate('🦄 unicorn', 3, options), '🦄…');
+		assert.equal(cliTruncate('\u{200B}你好世界', 3, options), '\u{200B}你…');
+		assert.equal(cliTruncate('unicorn 🦄', 3, {position: 'start', ...options}), '…🦄');
+		assert.equal(cliTruncate('안녕하세요', 4, {position: 'middle', ...options}), '안…');
+		assert.equal(cliTruncate(' 🦄 unicorn', 4, options), ' 🦄…');
+	}
+});
+
 test('custom truncation character inherits style (end/start)', () => {
 	const red = '\u{1B}[31m';
 	const reset = '\u{1B}[39m';

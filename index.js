@@ -69,9 +69,8 @@ export default function cliTruncate(text, columns, options = {}) {
 	const {
 		position = 'end',
 		preferTruncationOnSpace = false,
+		truncationCharacter = '…',
 	} = options;
-
-	let {truncationCharacter = '…'} = options;
 
 	validateInput(text, columns, position, truncationCharacter);
 
@@ -87,12 +86,10 @@ export default function cliTruncate(text, columns, options = {}) {
 		return text;
 	}
 
-	if (stringWidth(truncationCharacter) >= columns) {
+	const truncationWidth = stringWidth(truncationCharacter);
+	if (truncationWidth >= columns) {
 		return sliceAnsi(truncationCharacter, 0, columns);
 	}
-
-	// The space separates the text from the truncation character, so it is not needed without one.
-	const space = options.space && truncationCharacter !== '';
 
 	// Look for spaces by column, as ANSI escape codes and wide characters would otherwise shift the indexes.
 	const visibleColumns = preferTruncationOnSpace ? getVisibleColumns(text) : undefined;
@@ -158,62 +155,65 @@ export default function cliTruncate(text, columns, options = {}) {
 			: visible.slice(0, end) + prefix + visible.slice(end);
 	}
 
-	if (position === 'start') {
-		if (space) {
-			truncationCharacter += ' ';
-		}
+	function sliceLeft(width) {
+		const end = preferTruncationOnSpace ? getIndexOfNearestSpace(visibleColumns, width) : width;
+		return sliceAnsi(text, 0, end);
+	}
 
+	function sliceRight(width) {
+		let start = length - width;
 		if (preferTruncationOnSpace) {
-			const nearestSpace = getIndexOfNearestSpace(visibleColumns, length - columns + stringWidth(truncationCharacter), true);
-			const right = sliceAnsi(text, getIndexAfterSpaces(visibleColumns, nearestSpace), length);
-			return prependWithInheritedStyleFromStart(truncationCharacter, right);
+			start = getIndexAfterSpaces(visibleColumns, getIndexOfNearestSpace(visibleColumns, start, true));
 		}
 
-		const right = sliceAnsi(text, length - columns + stringWidth(truncationCharacter), length);
-		return prependWithInheritedStyleFromStart(truncationCharacter, right);
+		return sliceAnsi(text, start, length);
 	}
 
-	if (position === 'middle') {
-		if (space) {
-			truncationCharacter = ` ${truncationCharacter} `;
-
-			// Drop the padding spaces if the padded character does not fit, so the
-			// truncation character itself never exceeds the budget.
-			if (stringWidth(truncationCharacter) >= columns) {
-				truncationCharacter = truncationCharacter.trim();
-			}
+	function getSlices(available) {
+		if (position === 'start') {
+			return ['', sliceRight(available)];
 		}
 
-		const truncationWidth = stringWidth(truncationCharacter);
-		// Reserve room for the truncation character before splitting the budget
-		// between the two sides, otherwise small budgets overflow (e.g. a width of
-		// 4 was returned for `columns: 2`).
-		const half = Math.min(Math.floor(columns / 2), Math.max(0, columns - truncationWidth));
-
-		if (preferTruncationOnSpace) {
-			const spaceNearFirstBreakPoint = getIndexOfNearestSpace(visibleColumns, half);
-			const spaceNearSecondBreakPoint = getIndexOfNearestSpace(visibleColumns, length - (columns - half) + truncationWidth, true);
-			return sliceAnsi(text, 0, spaceNearFirstBreakPoint) + truncationCharacter + sliceAnsi(text, getIndexAfterSpaces(visibleColumns, spaceNearSecondBreakPoint), length);
+		if (position === 'end') {
+			return [sliceLeft(available), ''];
 		}
 
-		return (
-			sliceAnsi(text, 0, half)
-			+ truncationCharacter
-			+ sliceAnsi(text, length - (columns - half) + truncationWidth, length)
-		);
+		// Reserve room for the truncation character before splitting the budget between the two sides, otherwise small budgets overflow (e.g. a width of 4 was returned for `columns: 2`).
+		const half = Math.min(Math.floor(columns / 2), available);
+		return [sliceLeft(half), sliceRight(available - half)];
 	}
 
-	// `position === 'end'`, the only remaining valid value.
-	if (space) {
-		truncationCharacter = ` ${truncationCharacter}`;
+	function truncate(marker) {
+		const hasPadding = marker !== truncationCharacter;
+		const available = columns - (hasPadding ? stringWidth(marker) : truncationWidth);
+		if (available < 1) {
+			return;
+		}
+
+		// Drop the padding if it leaves no visible text, for example when a wide character does not fit.
+		const [left, right] = getSlices(available);
+		if (hasPadding && stringWidth(stripAnsi(left + right).trim()) === 0) {
+			return;
+		}
+
+		if (position === 'start') {
+			return prependWithInheritedStyleFromStart(marker, right);
+		}
+
+		// `position === 'end'` is the only remaining value that inherits the style.
+		return position === 'end' ? appendWithInheritedStyleFromEnd(left, marker) : left + marker + right;
 	}
 
-	if (preferTruncationOnSpace) {
-		const nearestSpace = getIndexOfNearestSpace(visibleColumns, columns - stringWidth(truncationCharacter));
-		const left = sliceAnsi(text, 0, nearestSpace);
-		return appendWithInheritedStyleFromEnd(left, truncationCharacter);
+	// The space separates the text from the truncation character, so it is not needed without one.
+	if (truncationCharacter !== '' && options.space) {
+		const paddedCharacter = {
+			start: `${truncationCharacter} `,
+			middle: ` ${truncationCharacter} `,
+			end: ` ${truncationCharacter}`,
+		}[position];
+
+		return truncate(paddedCharacter) ?? truncate(truncationCharacter);
 	}
 
-	const left = sliceAnsi(text, 0, columns - stringWidth(truncationCharacter));
-	return appendWithInheritedStyleFromEnd(left, truncationCharacter);
+	return truncate(truncationCharacter);
 }
